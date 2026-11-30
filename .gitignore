@@ -1,5 +1,7 @@
 .env
 .env.*
+/.local/
+.archify/
 *.pem
 *.key
 node_modules/
@@ -11,8 +13,9 @@ logs/
 dist/
 build/
 data/
-artifacts/models/
-artifacts/experimental/**/models/
+/du-an/artifacts/models/
+/du-an/artifacts/experimental/**/models/
 *.log
 *.egg-info/
 .streamlit/secrets.toml
+/du-an/.streamlit/secrets.toml

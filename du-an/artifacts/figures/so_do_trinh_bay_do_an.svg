@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="2360" viewBox="0 0 1920 2360" role="img" aria-labelledby="title desc" xml:lang="vi">
+<title id="title">Sơ đồ trình bày đồ án dự báo điện hộ gia đình</title>
+<desc id="desc">Bài toán, input, output, chuẩn bị dữ liệu, khó khăn và cách xử lý, phương pháp giải, bốn nhóm thí nghiệm, kết quả tốt nhất và kết luận. XGBoost 20 đặc trưng được giữ sau xác nhận Validation, đạt MAE Test 0,3242 kW.</desc>
+<metadata>{&quot;sources&quot;: [&quot;README.md&quot;, &quot;REPORT.md&quot;, &quot;src/household_power/data.py&quot;, &quot;src/household_power/features.py&quot;, &quot;src/household_power/models.py&quot;, &quot;src/household_power/pipeline.py&quot;, &quot;src/household_power/experiments.py&quot;, &quot;artifacts/metadata/split_metadata.json&quot;, &quot;artifacts/metrics/cv_metrics.csv&quot;, &quot;artifacts/metrics/validation_metrics.csv&quot;, &quot;artifacts/metrics/ablation_metrics.csv&quot;, &quot;artifacts/metrics/test_metrics.csv&quot;, &quot;artifacts/experimental/ml03/metadata/selection_frozen.json&quot;, &quot;artifacts/experimental/ml03/metrics/uncertainty_metrics.csv&quot;], &quot;counting_rule&quot;: &quot;4 nhom thi nghiem theo muc tieu; khong cong so mo hinh/cau hinh/fold thanh tong thi nghiem doc lap&quot;}</metadata>
+<defs><marker id="arrow" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5.5 L 0 11 Z" fill="#087F78"/></marker></defs><g font-family="Arial, DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1920" height="2360" rx="0" fill="#F5F8FA" stroke="none"/>
+<rect x="60" y="48" width="7" height="99" rx="3" fill="#087F78" stroke="none"/>
+<text x="90" y="79" font-size="19" font-weight="700" fill="#087F78" text-anchor="start">SƠ ĐỒ TRÌNH BÀY ĐỒ ÁN · TỪ BÀI TOÁN ĐẾN KẾT LUẬN</text>
+<text x="90" y="126" font-size="38" font-weight="700" fill="#182E3A" text-anchor="start">Dự báo công suất điện hộ gia đình cho giờ tiếp theo</text>
+<text x="90" y="162" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Dữ liệu thực → xử lý nhân quả → kiểm chứng theo thời gian → lựa chọn mô hình bằng kết quả thực nghiệm</text>
+<rect x="60" y="190" width="560" height="235" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="60" y="190" width="560" height="61" rx="17" fill="#EDF3FC" stroke="none"/>
+<path d="M 60 235 H 620 V 251 H 60 Z" fill="#EDF3FC"/>
+<text x="84" y="230" font-size="25" font-weight="700" fill="#3264B0" text-anchor="start">01  Bài toán cần giải quyết</text>
+<text x="84" y="285" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Tại đầu giờ s, dự báo công suất tác dụng</text>
+<text x="84" y="318" font-size="22" font-weight="400" fill="#536977" text-anchor="start">trung bình của giờ [s, s + 1 giờ).</text>
+<text x="84" y="351" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Bài toán hồi quy chuỗi thời gian,</text>
+<text x="84" y="384" font-size="22" font-weight="400" fill="#536977" text-anchor="start">dự báo một bước; đơn vị là kW.</text>
+<rect x="680" y="190" width="560" height="235" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="680" y="190" width="560" height="61" rx="17" fill="#EDF3FC" stroke="none"/>
+<path d="M 680 235 H 1240 V 251 H 680 Z" fill="#EDF3FC"/>
+<text x="704" y="230" font-size="25" font-weight="700" fill="#3264B0" text-anchor="start">Input  ·  Có những thông tin gì?</text>
+<text x="704" y="285" font-size="22" font-weight="400" fill="#536977" text-anchor="start">UCI: 1 hộ gia đình tại Pháp, 2006–2010.</text>
+<text x="704" y="318" font-size="22" font-weight="400" fill="#536977" text-anchor="start">2.075.259 bản ghi theo phút.</text>
+<text x="704" y="351" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Dữ liệu dùng: Date, Time và</text>
+<text x="704" y="384" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Global_active_power (kW).</text>
+<rect x="1300" y="190" width="560" height="235" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="1300" y="190" width="560" height="61" rx="17" fill="#F2EDFA" stroke="none"/>
+<path d="M 1300 235 H 1860 V 251 H 1300 Z" fill="#F2EDFA"/>
+<text x="1324" y="230" font-size="25" font-weight="700" fill="#7850AC" text-anchor="start">Output  ·  Cần thu được gì?</text>
+<text x="1324" y="285" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Chính: dự báo điểm ŷs (kW) cho 1 giờ.</text>
+<text x="1324" y="318" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Bổ sung: P10, P50, P90 để thể hiện</text>
+<text x="1324" y="351" font-size="22" font-weight="400" fill="#536977" text-anchor="start">khoảng bất định của dự báo.</text>
+<text x="1324" y="384" font-size="22" font-weight="400" fill="#536977" text-anchor="start">Hiển thị kết quả qua API và Streamlit.</text>
+<path d="M 960 435 V 477" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="985" y="463.0" font-size="19" font-weight="600" fill="#087F78" text-anchor="start">Đưa dữ liệu về dạng có thể học</text>
+<rect x="60" y="490" width="870" height="302" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="60" y="490" width="870" height="61" rx="17" fill="#EAF6F3" stroke="none"/>
+<path d="M 60 535 H 930 V 551 H 60 Z" fill="#EAF6F3"/>
+<text x="84" y="530" font-size="25" font-weight="700" fill="#087F78" text-anchor="start">02  Chuẩn bị dữ liệu</text>
+<text x="84" y="584" font-size="22" font-weight="400" fill="#536977" text-anchor="start">1. Chuẩn hóa thời gian, đánh dấu thiếu; tổng hợp phút → giờ.</text>
+<text x="84" y="620" font-size="22" font-weight="400" fill="#536977" text-anchor="start">2. Chỉ dùng nhãn có đủ 60 phút đo: 34.085 / 34.589 giờ.</text>
+<text x="84" y="656" font-size="22" font-weight="400" fill="#536977" text-anchor="start">3. Đầu vào thiếu: điền tiến tối đa 3 giờ, sau đó median theo Train.</text>
+<text x="84" y="692" font-size="22" font-weight="400" fill="#536977" text-anchor="start">4. Tạo 20 biến: 6 trễ + 6 thống kê trượt + 8 lịch/chu kỳ.</text>
+<text x="84" y="728" font-size="22" font-weight="400" fill="#536977" text-anchor="start">5. Bỏ 168 giờ đầu; chia 70% Train / 15% Val / 15% Test.</text>
+<text x="84" y="772" font-size="20" font-weight="600" fill="#087F78" text-anchor="start">Val = tập xác nhận/chọn mô hình; Test = tập đánh giá cuối.</text>
+<rect x="990" y="490" width="870" height="302" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="990" y="490" width="870" height="61" rx="17" fill="#FBF2E5" stroke="none"/>
+<path d="M 990 535 H 1860 V 551 H 990 Z" fill="#FBF2E5"/>
+<text x="1014" y="530" font-size="25" font-weight="700" fill="#97601C" text-anchor="start">Khó khăn kỹ thuật  →  Cách xử lý</text>
+<text x="1014" y="584" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Thiếu số đo → giữ nhãn thật, chỉ điền lịch sử đầu vào.</text>
+<text x="1014" y="620" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Rò rỉ tương lai → trễ/rolling dùng số đo trước s; chia theo thời gian.</text>
+<text x="1014" y="656" font-size="21" font-weight="400" fill="#536977" text-anchor="start">So sánh thiếu công bằng → cùng tập giờ hợp lệ cho mọi mô hình.</text>
+<text x="1014" y="692" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Đỉnh tải khó dự báo → đánh giá riêng tải ≥ P90 Train (2,38 kW).</text>
+<text x="1014" y="728" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Cải tiến có thể giảm chất lượng → đặt tiêu chí CV/Val trước.</text>
+<text x="1014" y="772" font-size="20" font-weight="600" fill="#97601C" text-anchor="start">Không dùng điểm Test để chọn cấu hình hoặc thăng cấp ứng viên.</text>
+<path d="M 960 802 V 835" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="985" y="825.5" font-size="19" font-weight="600" fill="#087F78" text-anchor="start">Giải bằng học máy có đặc trưng từ lịch sử</text>
+<rect x="60" y="848" width="1800" height="132" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<text x="84" y="886" font-size="25" font-weight="700" fill="#087F78" text-anchor="start">03  Làm thế nào để giải bài toán?</text>
+<text x="84" y="926" font-size="23" font-weight="700" fill="#182E3A" text-anchor="start">20 đặc trưng</text>
+<text x="84" y="958" font-size="19" font-weight="400" fill="#536977" text-anchor="start">từ số đo quá khứ + lịch</text>
+<path d="M 399 929 H 422" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="438" y="926" font-size="23" font-weight="700" fill="#182E3A" text-anchor="start">CV trên Train</text>
+<text x="438" y="958" font-size="19" font-weight="400" fill="#536977" text-anchor="start">chọn siêu tham số</text>
+<path d="M 753 929 H 776" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="792" y="926" font-size="23" font-weight="700" fill="#182E3A" text-anchor="start">Xác nhận Val</text>
+<text x="792" y="958" font-size="19" font-weight="400" fill="#536977" text-anchor="start">chọn/giữ mô hình</text>
+<path d="M 1107 929 H 1130" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1146" y="926" font-size="23" font-weight="700" fill="#182E3A" text-anchor="start">Đóng băng lựa chọn</text>
+<text x="1146" y="958" font-size="19" font-weight="400" fill="#536977" text-anchor="start">huấn luyện lại trên 85%</text>
+<path d="M 1461 929 H 1484" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1500" y="926" font-size="23" font-weight="700" fill="#182E3A" text-anchor="start">Đánh giá Test</text>
+<text x="1500" y="958" font-size="19" font-weight="400" fill="#536977" text-anchor="start">4.900 giờ so sánh chung</text>
+<path d="M 960 990 V 1023" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="60" y="1060" font-size="29" font-weight="700" fill="#182E3A" text-anchor="start">04  Đã làm bao nhiêu thử nghiệm?  →  4 nhóm theo mục tiêu</text>
+<text x="60" y="1093" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Đếm theo nhóm nghiên cứu bên dưới; số mô hình, cấu hình và fold được ghi riêng, tránh cộng trùng.</text>
+<rect x="60" y="1120" width="870" height="350" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="60" y="1120" width="870" height="61" rx="17" fill="#EAF6F3" stroke="none"/>
+<path d="M 60 1165 H 930 V 1181 H 60 Z" fill="#EAF6F3"/>
+<text x="84" y="1160" font-size="25" font-weight="700" fill="#087F78" text-anchor="start">TN1  Chọn thuật toán và siêu tham số</text>
+<text x="84" y="1210" font-size="22" font-weight="600" fill="#182E3A" text-anchor="start">7 mô hình; 13 cấu hình học máy × 3 fold CV trên Train.</text>
+<text x="84" y="1244" font-size="20" font-weight="400" fill="#536977" text-anchor="start">Sau CV, so sánh các mô hình trên cùng 5.017 giờ Val:</text>
+<text x="84" y="1285" font-size="20" font-weight="400" fill="#182E3A" text-anchor="start">Persistence</text>
+<text x="462" y="1285" font-size="20" font-weight="400" fill="#182E3A" text-anchor="end">0,4636</text>
+<text x="84" y="1319" font-size="20" font-weight="400" fill="#182E3A" text-anchor="start">Seasonal Naive</text>
+<text x="462" y="1319" font-size="20" font-weight="400" fill="#182E3A" text-anchor="end">0,6639</text>
+<text x="84" y="1353" font-size="20" font-weight="400" fill="#182E3A" text-anchor="start">Linear Regression</text>
+<text x="462" y="1353" font-size="20" font-weight="400" fill="#182E3A" text-anchor="end">0,4152</text>
+<text x="84" y="1387" font-size="20" font-weight="400" fill="#182E3A" text-anchor="start">Ridge</text>
+<text x="462" y="1387" font-size="20" font-weight="400" fill="#182E3A" text-anchor="end">0,4152</text>
+<text x="504" y="1285" font-size="20" font-weight="400" fill="#182E3A" text-anchor="start">Random Forest</text>
+<text x="882" y="1285" font-size="20" font-weight="400" fill="#182E3A" text-anchor="end">0,3740</text>
+<text x="504" y="1319" font-size="20" font-weight="400" fill="#182E3A" text-anchor="start">Gradient Boosting</text>
+<text x="882" y="1319" font-size="20" font-weight="400" fill="#182E3A" text-anchor="end">0,3756</text>
+<rect x="496" y="1329" width="402" height="33" rx="6" fill="#E5F4EF" stroke="none"/>
+<text x="504" y="1353" font-size="20" font-weight="700" fill="#087F78" text-anchor="start">XGBoost</text>
+<text x="882" y="1353" font-size="20" font-weight="700" fill="#087F78" text-anchor="end">0,3706</text>
+<text x="84" y="1448" font-size="22" font-weight="700" fill="#087F78" text-anchor="start">XGBoost có MAE Val thấp nhất: 0,3706 kW.</text>
+<rect x="990" y="1120" width="870" height="350" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="990" y="1120" width="870" height="61" rx="17" fill="#EAF6F3" stroke="none"/>
+<path d="M 990 1165 H 1860 V 1181 H 990 Z" fill="#EAF6F3"/>
+<text x="1014" y="1160" font-size="25" font-weight="700" fill="#087F78" text-anchor="start">TN2  Kiểm tra đóng góp của đặc trưng</text>
+<text x="1014" y="1210" font-size="22" font-weight="600" fill="#182E3A" text-anchor="start">4 bộ đặc trưng, giữ nguyên mô hình XGBoost để so sánh.</text>
+<text x="1014" y="1252" font-size="20" font-weight="600" fill="#536977" text-anchor="start">Cấu hình</text>
+<text x="1836" y="1252" font-size="20" font-weight="600" fill="#536977" text-anchor="end">Số biến  /  MAE Val (kW) ↓</text>
+<text x="1014" y="1293" font-size="21" font-weight="400" fill="#182E3A" text-anchor="start">Chỉ lịch</text>
+<text x="1836" y="1293" font-size="21" font-weight="400" fill="#182E3A" text-anchor="end">8  /  0,5046</text>
+<text x="1014" y="1327" font-size="21" font-weight="400" fill="#182E3A" text-anchor="start">Trễ + thống kê trượt</text>
+<text x="1836" y="1327" font-size="21" font-weight="400" fill="#182E3A" text-anchor="end">12  /  0,3957</text>
+<text x="1014" y="1361" font-size="21" font-weight="400" fill="#182E3A" text-anchor="start">Lịch + trễ, bỏ thống kê trượt</text>
+<text x="1836" y="1361" font-size="21" font-weight="400" fill="#182E3A" text-anchor="end">14  /  0,3724</text>
+<rect x="1006" y="1370" width="838" height="34" rx="6" fill="#E5F4EF" stroke="none"/>
+<text x="1014" y="1395" font-size="21" font-weight="700" fill="#087F78" text-anchor="start">Đầy đủ</text>
+<text x="1836" y="1395" font-size="21" font-weight="700" fill="#087F78" text-anchor="end">20  /  0,3706</text>
+<text x="1014" y="1448" font-size="22" font-weight="700" fill="#087F78" text-anchor="start">Bộ đủ 20 biến tốt nhất trong 4 cấu hình đã kiểm tra.</text>
+<rect x="60" y="1505" width="870" height="275" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="60" y="1505" width="870" height="61" rx="17" fill="#FBF2E5" stroke="none"/>
+<path d="M 60 1550 H 930 V 1566 H 60 Z" fill="#FBF2E5"/>
+<text x="84" y="1545" font-size="25" font-weight="700" fill="#97601C" text-anchor="start">TN3  Cải thiện dự báo tại tải cao</text>
+<text x="84" y="1595" font-size="22" font-weight="600" fill="#182E3A" text-anchor="start">3 ứng viên: gốc 20 biến; 26 biến; 26 biến + trọng số 1,5.</text>
+<text x="84" y="1634" font-size="21" font-weight="400" fill="#536977" text-anchor="start">26 biến: thêm chênh lệch, cực đại, xu hướng và chỉ báo thiếu.</text>
+<text x="84" y="1668" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Có trọng số: MAE CV tổng thể tăng 1,15% &gt; 1% → loại.</text>
+<text x="84" y="1702" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Không trọng số: qua CV; MAE Val tải cao 0,8409 &gt; 0,8360 → loại.</text>
+<text x="84" y="1756" font-size="22" font-weight="700" fill="#087F78" text-anchor="start">Kết quả: không thăng cấp; giữ XGBoost gốc với 20 biến.</text>
+<rect x="990" y="1505" width="870" height="275" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="990" y="1505" width="870" height="61" rx="17" fill="#F2EDFA" stroke="none"/>
+<path d="M 990 1550 H 1860 V 1566 H 990 Z" fill="#F2EDFA"/>
+<text x="1014" y="1545" font-size="25" font-weight="700" fill="#7850AC" text-anchor="start">TN4  Ước lượng khoảng bất định</text>
+<text x="1014" y="1595" font-size="22" font-weight="600" fill="#182E3A" text-anchor="start">Huấn luyện 3 mô hình XGBoost phân vị: P10, P50, P90.</text>
+<text x="1014" y="1634" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Bộ 20 biến; sửa thứ tự phân vị và cắt giá trị âm về 0.</text>
+<text x="1014" y="1668" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Khoảng danh định 80%: độ phủ Test tổng thể 90,49%.</text>
+<text x="1014" y="1702" font-size="21" font-weight="400" fill="#536977" text-anchor="start">Riêng giờ tải cao, độ phủ chỉ 38,05% → còn hạn chế.</text>
+<text x="1014" y="1756" font-size="22" font-weight="700" fill="#7850AC" text-anchor="start">P50 là trung vị; không thay cho mô hình dự báo điểm.</text>
+<path d="M 960 1790 V 1823" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="985" y="1813.5" font-size="19" font-weight="600" fill="#087F78" text-anchor="start">Tổng hợp lựa chọn và đánh giá cuối cùng</text>
+<rect x="60" y="1835" width="1800" height="190" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="60" y="1835" width="1800" height="61" rx="17" fill="#EAF6F3" stroke="none"/>
+<path d="M 60 1880 H 1860 V 1896 H 60 Z" fill="#EAF6F3"/>
+<text x="84" y="1875" font-size="25" font-weight="700" fill="#087F78" text-anchor="start">05  Thử nghiệm nào tốt nhất?  →  XGBoost gốc với đầy đủ 20 đặc trưng</text>
+<text x="84" y="1930" font-size="24" font-weight="600" fill="#182E3A" text-anchor="start">Được chọn theo MAE Val = 0,3706 kW; giữ cấu hình và huấn luyện lại trên Train + Val (85%).</text>
+<text x="84" y="1974" font-size="26" font-weight="700" fill="#087F78" text-anchor="start">Test: MAE = 0,3242 kW   ·   RMSE = 0,4666 kW   ·   R² = 0,5698   ·   4.900 giờ</text>
+<text x="84" y="2008" font-size="21" font-weight="400" fill="#536977" text-anchor="start">MAE giảm 16,70% so với Persistence và 36,42% so với Seasonal Naive trên cùng tập Test.</text>
+<path d="M 960 2035 V 2068" fill="none" stroke="#087F78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="985" y="2058.5" font-size="19" font-weight="600" fill="#087F78" text-anchor="start">Rút ra điều gì sau các thử nghiệm?</text>
+<rect x="60" y="2080" width="1800" height="198" rx="17" fill="#FFFFFF" stroke="#D9E3E8"/>
+<rect x="60" y="2080" width="1800" height="61" rx="17" fill="#EAF6F3" stroke="none"/>
+<path d="M 60 2125 H 1860 V 2141 H 60 Z" fill="#EAF6F3"/>
+<text x="84" y="2120" font-size="25" font-weight="700" fill="#087F78" text-anchor="start">06  Kết luận cuối cùng sau thực nghiệm</text>
+<text x="84" y="2175" font-size="23" font-weight="600" fill="#182E3A" text-anchor="start">1. Lịch sử phụ tải rất quan trọng: thêm trễ và thống kê trượt tốt hơn chỉ dùng lịch.</text>
+<text x="84" y="2214" font-size="23" font-weight="600" fill="#182E3A" text-anchor="start">2. Nhiều đặc trưng hoặc tăng trọng số chưa chắc tốt hơn: xác nhận Val cho thấy nên giữ mô hình gốc.</text>
+<text x="84" y="2253" font-size="23" font-weight="600" fill="#182E3A" text-anchor="start">3. Dự báo một giờ đạt kết quả khả quan, nhưng đỉnh tải và khoảng bất định ở tải cao vẫn là giới hạn chính.</text>
+<text x="60" y="2311" font-size="19" font-weight="400" fill="#536977" text-anchor="start">Phạm vi: 1 hộ gia đình; cập nhật lịch sử sau từng giờ. ML-03 dùng lại Test lịch sử, không phải kiểm định độc lập mới.</text>
+<text x="60" y="2342" font-size="18" font-weight="400" fill="#536977" text-anchor="start">Nguồn: mã nguồn và bảng kết quả trong artifacts/; không suy diễn kết quả cho hộ gia đình hoặc thời kỳ khác.</text>
+</g></svg>

@@ -1,0 +1,2 @@
+# The serving manifest verifies these files byte for byte.
+du-an/deploy/bundle/** -text whitespace=cr-at-eol
